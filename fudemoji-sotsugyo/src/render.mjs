@@ -150,7 +150,7 @@ function footer(config, urls) {
   return `<footer class="site-foot">
   <p class="foot-title">${escapeHtml(config.title)}</p>
   <p class="foot-note">作品の著作権は、それぞれの作者にあります。無断転載はご遠慮ください。</p>
-  <p class="foot-credit">© ${year} 筆文字似顔絵師Hira ／ サイト制作・サポート：ZUMA</p>
+  <p class="foot-credit">© ${year} 筆文字似顔絵師Hira ／ <span class="kw">サイト制作・サポート：ゆゆ－ZUMA</span></p>
 </footer>`;
 }
 
