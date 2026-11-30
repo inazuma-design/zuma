@@ -261,3 +261,8 @@ test("トップページ: 講座の LP（links.course）があれば「講座の
   assert.ok(!course.includes("公式LINE") && !course.includes("ホームページ"), "公式LINE・ホームページは出さない");
   assert.equal((course.match(/<li>/g) || []).length, 2);
 });
+
+test("フッター: サイト制作・サポートは「ゆゆ－ZUMA」で、途中で改行しないひとまとまりにする", () => {
+  const html = renderIndex({ config, works: [work()], urls });
+  assert.match(html, /／ <span class="kw">サイト制作・サポート：ゆゆ－ZUMA<\/span><\/p>/);
+});
