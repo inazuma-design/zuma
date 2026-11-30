@@ -28,7 +28,7 @@
 - [ ] 先生のエックスサーバーでサブドメイン `sotsugyo` を追加、無料 SSL
 - [ ] `site.config.json` の `customDomain` を設定
 - [ ] ZUMA のパソコンに Node.js と鍵ファイルを用意し、`npm run release` が通ることを確認
-- [ ] 12/1 に ZIP をアップロードして公開
+- [ ] 12/17 に ZIP をアップロードして公開
 - [ ] GitHub Actions の自動更新を止める（二重公開を避ける）
 - [ ] Google Cloud プロジェクトに先生をオーナー追加
 

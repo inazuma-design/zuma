@@ -41,7 +41,7 @@ GitHub Actions が Google のデータを読み取り専用で取得するため
    export GOOGLE_SERVICE_ACCOUNT_JSON="$(cat ~/Downloads/xxxx.json)"
    export FUDEMOJI_SHEET_ID=（控えた ID）
    export FUDEMOJI_SHEET_GID=（控えた gid）
-   node src/build.mjs --source service-account --now 2026-12-01T00:05:00+09:00 --out /tmp/check
+   node src/build.mjs --source service-account --now 2026-12-17T00:05:00+09:00 --out /tmp/check
    ```
    `掲載 1 作品` と出て `/tmp/check/works/` に 1 件できれば成功です。フォームでアップロードされたファイルがサービスアカウントから読めることを、ここで確認します（フォルダ共有が子ファイルに継承されない場合は、該当ファイルを個別に共有するか、代替案へ）。
 
@@ -69,7 +69,7 @@ GitHub Actions が Google のデータを読み取り専用で取得するため
 
 公開前の作品を一般公開の Pages に置くことはしません。確認は次のどれかで行います。
 
-- ZUMA のパソコンで `node src/build.mjs --source service-account --now 2026-12-01T00:05:00+09:00` を実行し、`npm run serve` で表示して画面共有で先生に見せる
+- ZUMA のパソコンで `node src/build.mjs --source service-account --now 2026-12-17T00:05:00+09:00` を実行し、`npm run serve` で表示して画面共有で先生に見せる
 - 同じ手順で `dist/` を ZIP にして先生に渡す（ブラウザで `index.html` を開ける。ただしリンクは相対ではないため作品ページへの遷移は `serve` 経由が確実）
 
 確認する観点は [design-guide.md](design-guide.md) の末尾のチェックリストを使ってください。
@@ -86,7 +86,7 @@ GitHub Actions が Google のデータを読み取り専用で取得するため
 
 既存のホームページ（`fudemojinigaoesihira.com` 本体）には触れません。サブドメインのレコードを 1 行足すだけです。
 
-## 6. 公開当日（2026-12-01）
+## 6. 公開当日（2026-12-17）
 
 定時実行（JST 00:05）は GitHub の混雑で数分〜数十分遅れることがあります。0 時ぴったりの公開は保証されません。
 

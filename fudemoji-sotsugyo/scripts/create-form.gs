@@ -33,7 +33,7 @@ function createGraduationForm() {
   );
   form.setCollectEmail(false);
   form.setAllowResponseEdits(false);
-  form.setConfirmationMessage("登録しました。サイトには毎日 0 時すぎと 12 時すぎに反映されます（公開日 12/1 より前は表に出ません）。");
+  form.setConfirmationMessage("登録しました。サイトには毎日 0 時すぎと 12 時すぎに反映されます（公開日 12/17 より前は表に出ません）。");
 
   form.addTextItem().setTitle("ニックネーム").setHelpText("講座で使っている呼び名。本名は入れない").setRequired(true);
   form.addTextItem().setTitle("作品名").setRequired(true);
