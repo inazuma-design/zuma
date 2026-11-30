@@ -2,7 +2,7 @@
 
 受講生の卒業作品をオンラインで展示する静的サイトです。Google フォーム → スプレッドシート＋Drive に集めた作品を、GitHub Actions が定期的に読み取ってページを生成し、GitHub Pages で公開します。
 
-- 公開予定: 2026-12-01（JST）。それより前のビルドは「公開予定」の予告ページだけを出力します
+- 公開予定: 2026-12-17（JST）。それより前のビルドは「公開予定」の予告ページだけを出力します
 - 月額費用: 0 円（GitHub Pages / GitHub Actions の無料枠、Google フォームとスプレッドシート）
 - 作品の登録: ゆゆさんが Google フォームに入力するだけ。GitHub の操作は不要です
 
@@ -40,8 +40,8 @@ npm run release                    # 本番データで作って site.zip にま
 公開判定の時刻は `--now` で自由に指定できます。
 
 ```bash
-node src/build.mjs --source fixtures --now 2026-11-30T23:59:00+09:00   # 公開前
-node src/build.mjs --source fixtures --now 2026-12-01T00:05:00+09:00   # 公開後
+node src/build.mjs --source fixtures --now 2026-12-16T23:59:00+09:00   # 公開前
+node src/build.mjs --source fixtures --now 2026-12-17T00:05:00+09:00   # 公開後
 ```
 
 ## 本番データでビルドする

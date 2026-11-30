@@ -30,7 +30,7 @@ test("書体: 使う文字だけを Google Fonts に頼む URL（text=）を作�
 
 test("書体: ビルドした全ページの書体の読み込みが、サイトで使う文字だけの URL になる", async () => {
   const outDir = await mkdtemp(join(tmpdir(), "dist-"));
-  const config = { ...(await loadConfig(fileURLToPath(new URL("../site.config.json", import.meta.url)))), earlyPreview: false };
+  const config = { ...(await loadConfig(fileURLToPath(new URL("../site.config.json", import.meta.url)))), earlyPreview: false, publishAt: "2026-12-01T00:00:00+09:00" };
   const source = fixturesSource(fileURLToPath(new URL("../fixtures/", import.meta.url)));
   const result = await buildSite({ config, source, now: new Date("2026-12-01T00:05:00+09:00"), outDir, log: quiet });
   const pages = ["index.html", "404.html", ...result.works.map((w) => join("works", w.slug, "index.html"))];
