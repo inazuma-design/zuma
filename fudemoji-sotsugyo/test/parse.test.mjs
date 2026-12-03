@@ -157,3 +157,16 @@ test("Instagram 欄が普通の文章なら、単語ごとにリンクを作ら�
   const single = parse([row({ insta: "hana.ko" })]).works[0];
   assert.deepEqual(single.instagramUrls, ["https://www.instagram.com/hana.ko/"], "1つだけなら @ なしの名前も従来どおり受け付ける");
 });
+
+test("掲載するはずの行数（空行・掲載×・別の期を除く）を listedCount で返す。不備でスキップした行も数に入れる", () => {
+  const { works, listedCount } = parse([
+    row({ image: DRIVE("a") }),
+    row({ listed: "×", image: DRIVE("b") }),
+    row({ term: "ラフ講座 1期", image: DRIVE("c") }),
+    ["", "", "", "", "", "", "", "", ""],
+    row({ title: "", image: DRIVE("d") }),
+    row({ image: DRIVE("a") }),
+  ]);
+  assert.equal(works.length, 1);
+  assert.equal(listedCount, 3);
+});

@@ -88,6 +88,10 @@ test("公開後: 画像の取得に失敗した作品はスキップし、他の
   const { result } = await run({ rows });
   assert.equal(result.works.length, 5);
   assert.ok(result.skipped.some((s) => /壊れた画像/.test(s)));
+  // シートは 7 件（見本の不備行 1 件＋壊れた画像 1 件を含む）、サイトは 5 件 → 食い違いとして知らせる
+  assert.equal(result.report.expected, 7);
+  assert.equal(result.report.shown, 5);
+  assert.equal(result.report.ok, false);
 });
 
 test("公開後: 作品が 0 件でも失敗せず「展示準備中」を出す", async () => {
