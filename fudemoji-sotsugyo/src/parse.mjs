@@ -94,22 +94,24 @@ function clip(text, max, label, rowNo, warnings) {
  */
 export function rowsToWorks(rows, { term } = {}) {
   const warnings = [];
-  if (!rows || rows.length === 0) return { works: [], warnings: ["シートが空です"] };
+  if (!rows || rows.length === 0) return { works: [], warnings: ["シートが空です"], listedCount: 0 };
   const idx = findColumns(rows[0]);
   for (const key of ["nickname", "title", "image"]) {
-    if (idx[key] === undefined) return { works: [], warnings: [`見出しに「${COLUMNS[key][0]}」の列が見つかりません`] };
+    if (idx[key] === undefined) return { works: [], warnings: [`見出しに「${COLUMNS[key][0]}」の列が見つかりません`], listedCount: Math.max(rows.length - 1, 0) };
   }
   const get = (r, key) => (idx[key] === undefined ? "" : String(r[idx[key]] ?? ""));
 
   const seenIds = new Map();
   const seenNick = new Map();
   const works = [];
+  let listedCount = 0; // 掲載するはずの行数（不備でスキップした行も数える。サイトの件数と比べるため）
   rows.slice(1).forEach((r, i) => {
     const rowNo = i + 2; // シート上の行番号（見出しが1行目）
     if (r.every((c) => String(c ?? "").trim() === "")) return;
     const listed = get(r, "listed").trim();
     if (UNLISTED.has(listed)) return;
     if (term && idx.term !== undefined && get(r, "term").trim() !== term) return;
+    listedCount++;
 
     const nickname = get(r, "nickname").trim();
     const title = get(r, "title").trim();
@@ -184,5 +186,5 @@ export function rowsToWorks(rows, { term } = {}) {
     if (b.order !== null) return 1;
     return a.submittedAt - b.submittedAt || a.inputIndex - b.inputIndex;
   });
-  return { works, warnings };
+  return { works, warnings, listedCount };
 }

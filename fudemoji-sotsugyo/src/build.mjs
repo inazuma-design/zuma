@@ -10,6 +10,7 @@ import { processWorkImage } from "./images.mjs";
 import { renderIndex, renderWork, renderTeaser, renderSitemap, render404 } from "./render.mjs";
 import { applyFontSubset } from "./fonts.mjs";
 import { createSource } from "./fetch.mjs";
+import { countReport, writeGithubOutput } from "./report.mjs";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -30,7 +31,7 @@ export async function loadConfig(path) {
  */
 export async function buildSite({ config, source, now, outDir, templatesDir = join(ROOT, "templates"), log = console }) {
   const rows = await source.loadRows();
-  const { works: candidates, warnings } = rowsToWorks(rows, { term: config.term });
+  const { works: candidates, warnings, listedCount } = rowsToWorks(rows, { term: config.term });
   for (const w of warnings) log.warn(`⚠ ${w}`);
   // 先行公開（config.earlyPreview）: 公開日前でも作品まで出す。公開日までは検索よけ（noindex・robots Disallow・sitemap なし）
   const onDate = isPublished(config.publishAt, now);
@@ -65,6 +66,7 @@ export async function buildSite({ config, source, now, outDir, templatesDir = jo
 
   // 先生の作品（ファーストビュー）。受講生の一覧とは別に、設定 hero.image.file で指定する
   let heroArt = null;
+  let heroError = null;
   const heroCfg = config.hero?.image;
   if (heroCfg?.file) {
     try {
@@ -72,6 +74,7 @@ export async function buildSite({ config, source, now, outDir, templatesDir = jo
       const img = await processWorkImage(buf, { outDir: join(target, "assets"), slug: "hero" });
       heroArt = { ...img, caption: heroCfg.caption || "", alt: heroCfg.alt || heroCfg.caption || "" };
     } catch (e) {
+      heroError = e.message;
       log.warn(`⚠ ファーストビューの作品「${heroCfg.file}」を読み込めませんでした: ${e.message}（画像なしで続行）`);
     }
   }
@@ -116,7 +119,9 @@ export async function buildSite({ config, source, now, outDir, templatesDir = jo
   await rm(target, { recursive: true, force: true });
 
   log.info(`出力: ${outDir} ／ 掲載 ${published ? works.length : 0} 作品 ／ スキップ ${skipped.length} ／ 警告 ${warnings.length}`);
-  return { published, works, warnings, skipped, outDir };
+  const report = countReport({ expected: listedCount, shown: works.length, warnings, skipped, heroError });
+  log.info(`作品数の確認: シート ${report.expected} 件 ／ サイト ${report.shown} 件 ／ ${report.ok ? "OK" : "要確認"}`);
+  return { published, works, warnings, skipped, outDir, report };
 }
 
 function parseArgs(argv) {
@@ -141,6 +146,7 @@ async function main() {
   const outDir = args.out ? String(args.out) : join(ROOT, "dist");
   const source = await createSource({ source: sourceName, config, fixturesDir: join(ROOT, "fixtures") });
   const result = await buildSite({ config, source, now, outDir });
+  await writeGithubOutput(result.report);
   if (args["fail-on-warning"] && (result.warnings.length || result.skipped.length)) {
     console.error("警告があるため失敗扱いにします（--fail-on-warning）");
     process.exit(2);
