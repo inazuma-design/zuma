@@ -31,6 +31,13 @@
     "role": "デジタル筆文字作家養成講座 主宰",
     "bio": "作業療法士として16⁠年⁠間⁠勤⁠務⁠し⁠た⁠後、筆文字・似顔絵の作家、講師として活動。\n\n現在は、iPadを使ったデジタル筆文字講座を開催し、初心者の方にも書く楽しさや、自分らしく表現する喜びを伝えています。"
   },
+  "credits": {
+    "label": "サイト制作・サポートスタッフ",
+    "staff": [
+      { "name": "ずま (ZUMA)", "url": "https://www.instagram.com/zuma_works" },
+      { "name": "ゆゆ (YUYU)", "url": "https://www.instagram.com/yuyu_fudemoji" }
+    ]
+  },
   "courseIntro": "",
   "links": {
     "course": "https://l.fudemoji-artist.com/p/01",

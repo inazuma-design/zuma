@@ -165,8 +165,21 @@ function footer(config, urls) {
   return `<footer class="site-foot">
   <p class="foot-title">${escapeHtml(config.title)}</p>
   <p class="foot-note">作品の著作権は、それぞれの作者にあります。無断転載はご遠慮ください。</p>
-  <p class="foot-credit">© ${year} 筆文字似顔絵師Hira ／ <span class="kw">サイト制作・サポート：ゆゆ－ZUMA</span></p>
+  <p class="foot-credit">© ${year} 筆文字似顔絵師Hira</p>
+  ${staffCredit(config.credits)}
 </footer>`;
+}
+
+const EXT_ICON = `<svg aria-hidden="true" viewBox="0 0 16 16" width="10" height="10"><path d="M9 2h5v5M14 2 7.5 8.5M12 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/** フッターの制作スタッフ。URL があれば別タブのリンクにする。名前が無ければ出さない。 */
+function staffCredit(credits) {
+  const staff = (credits?.staff || []).filter((s) => s?.name);
+  if (!staff.length) return "";
+  const names = staff.map((s) => s.url
+    ? `<a class="kw" href="${attr(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.name)}${EXT_ICON}<span class="sr-only">（別タブで開く）</span></a>`
+    : `<span class="kw">${escapeHtml(s.name)}</span>`).join(" ／ ");
+  return `<p class="foot-staff">${credits.label ? `<span class="kw">${escapeHtml(credits.label)}</span><br>` : ""}${names}</p>`;
 }
 
 function workCard(w, urls) {

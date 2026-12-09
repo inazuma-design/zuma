@@ -262,9 +262,16 @@ test("トップページ: 講座の LP（links.course）があれば「講座の
   assert.equal((course.match(/<li>/g) || []).length, 2);
 });
 
-test("フッター: サイト制作・サポートは「ゆゆ－ZUMA」で、途中で改行しないひとまとまりにする", () => {
-  const html = renderIndex({ config, works: [work()], urls });
-  assert.match(html, /／ <span class="kw">サイト制作・サポート：ゆゆ－ZUMA<\/span><\/p>/);
+test("フッター: 制作スタッフは設定 credits の名前を並べ、URL がある人だけ別タブのリンクにする", () => {
+  const credits = { label: "サイト制作・サポートスタッフ", staff: [{ name: "ずま (ZUMA)", url: "https://example.com/zuma" }, { name: "ゆゆ (YUYU)", url: "" }] };
+  const html = renderIndex({ config: { ...config, credits }, works: [work()], urls });
+  assert.match(html, /<p class="foot-credit">© \d{4} 筆文字似顔絵師Hira<\/p>/);
+  assert.match(html, /<p class="foot-staff"><span class="kw">サイト制作・サポートスタッフ<\/span><br>/);
+  assert.match(html, /<a class="kw" href="https:\/\/example\.com\/zuma" target="_blank" rel="noopener noreferrer">ずま \(ZUMA\)<svg/);
+  assert.match(html, /<span class="kw">ゆゆ \(YUYU\)<\/span><\/p>/);
+  assert.ok(!html.includes("ゆゆ－ZUMA"));
+  const none = renderIndex({ config, works: [work()], urls });
+  assert.ok(!none.includes("foot-staff"), "設定が無ければ出さない");
 });
 
 test("トップページ: instructor を設定すると、最後の案内の上に講師紹介（写真・名前・肩書き・紹介文）を出す", () => {
