@@ -131,7 +131,7 @@ test("トップページ: 最後の案内は公式LINEを主ボタン、ホー�
   const html = renderIndex({ config, works: [work()], urls });
   assert.match(html, /<a class="btn-primary" href="https:\/\/lin\.ee\/LUsnOJX"[^>]*>公式LINE<\/a>/);
   assert.match(html, /<a class="btn-secondary" href="https:\/\/fudemojinigaoesihira\.com\/"[^>]*>ホームページ<\/a>/);
-  assert.match(html, /<a class="btn-text" href="https:\/\/www\.instagram\.com\/hirac_han"[^>]*>Instagram<\/a>/);
+  assert.match(html, /<a class="btn-text" href="https:\/\/www\.instagram\.com\/hirac_han"[^>]*><svg[^]*?<\/svg><span>Instagram<\/span><\/a>/);
 });
 
 test("トップページ: OGP 画像は同意済みの代表作品を指定したときだけ出す", () => {
@@ -257,7 +257,7 @@ test("トップページ: 講座の LP（links.course）があれば「講座の
   const html = renderIndex({ config: { ...config, links: { course: "https://l.fudemoji-artist.com/p/01", line: "", homepage: "", instagram: "https://www.instagram.com/hirac_han/" } }, works: [work()], urls });
   const course = html.slice(html.indexOf('<ul class="course-links">'), html.indexOf("</ul>", html.indexOf('<ul class="course-links">')));
   assert.match(course, /<a class="btn-primary" href="https:\/\/l\.fudemoji-artist\.com\/p\/01" target="_blank" rel="noopener noreferrer">講座のご案内はこちら<\/a>/);
-  assert.match(course, /<a class="btn-text" href="https:\/\/www\.instagram\.com\/hirac_han\/"[^>]*>Instagram<\/a>/);
+  assert.match(course, /<a class="btn-text" href="https:\/\/www\.instagram\.com\/hirac_han\/"[^>]*><svg[^]*?<\/svg><span>Instagram<\/span><\/a>/);
   assert.ok(!course.includes("公式LINE") && !course.includes("ホームページ"), "公式LINE・ホームページは出さない");
   assert.equal((course.match(/<li>/g) || []).length, 2);
 });
@@ -265,4 +265,17 @@ test("トップページ: 講座の LP（links.course）があれば「講座の
 test("フッター: サイト制作・サポートは「ゆゆ－ZUMA」で、途中で改行しないひとまとまりにする", () => {
   const html = renderIndex({ config, works: [work()], urls });
   assert.match(html, /／ <span class="kw">サイト制作・サポート：ゆゆ－ZUMA<\/span><\/p>/);
+});
+
+test("トップページ: instructor を設定すると、最後の案内の上に講師紹介（写真・名前・肩書き・紹介文）を出す", () => {
+  const ins = { heading: "講師紹介", photo: "instructor.jpg", photoAlt: "先生の写真", name: "筆文字似顔絵師 Hira", role: "講座 主宰", bio: "一段落目。\n\n二段落目。" };
+  const html = renderIndex({ config: { ...config, instructor: ins, links: { course: "https://example.com/" } }, works: [work()], urls });
+  const course = html.slice(html.indexOf('id="course"'));
+  assert.match(course, /<h2 class="instructor-heading">講師紹介<\/h2>/);
+  assert.match(course, /<img class="instructor-photo" src="[^"]*assets\/instructor\.jpg"[^>]* alt="先生の写真"/);
+  assert.match(course, /<p class="instructor-name"><span class="nb">筆文字似顔絵師<\/span> <span class="nb">Hira<\/span><\/p>/);
+  assert.equal((course.match(/<div class="instructor-bio"><p>/g) || []).length, 1);
+  assert.ok(course.indexOf("instructor-bio") < course.indexOf("講座のご案内はこちら"), "講師紹介が案内ボタンより前");
+  const none = renderIndex({ config: { ...config, links: { course: "https://example.com/" } }, works: [work()], urls });
+  assert.ok(!none.includes("instructor"), "設定が無ければ出さない");
 });

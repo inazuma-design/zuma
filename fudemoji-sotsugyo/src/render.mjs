@@ -115,8 +115,23 @@ function courseLinks(links = {}) {
     [links.homepage, "ホームページ"],
   ].filter(([url]) => url);
   const out = items.map(([url, label], i) => `<li><a class="${i === 0 ? "btn-primary" : "btn-secondary"}" href="${attr(url)}" target="_blank" rel="noopener noreferrer">${label}</a></li>`);
-  if (links.instagram) out.push(`<li><a class="btn-text" href="${attr(links.instagram)}" target="_blank" rel="noopener noreferrer">Instagram</a></li>`);
+  if (links.instagram) out.push(`<li><a class="btn-text" href="${attr(links.instagram)}" target="_blank" rel="noopener noreferrer">${INSTA_ICON}<span>Instagram</span></a></li>`);
   return out.join("\n    ");
+}
+
+/** 講師紹介（ページ最後の案内の上）。名前がなければ出さない。写真は templates/ の画像を assets/ に置いたもの。 */
+/** 空白で区切った語を、途中で折り返さないかたまりにする（空白の位置でだけ改行させる） */
+const keepWords = (text) => String(text).split(/[ 　]+/).filter(Boolean).map((w) => `<span class="nb">${escapeHtml(w)}</span>`).join(" ");
+
+function instructorBlock(ins, urls, v = "") {
+  if (!ins?.name) return "";
+  const photo = ins.photo ? `<img class="instructor-photo" src="${attr(urls.path("assets/" + ins.photo) + v)}" alt="${attr(ins.photoAlt || ins.name)}" width="120" height="120" loading="lazy" decoding="async">` : "";
+  return `<div class="instructor">
+    <h2 class="instructor-heading">${escapeHtml(ins.heading || "講師紹介")}</h2>
+    <div class="instructor-head">${photo}<div class="instructor-id"><p class="instructor-name">${keepWords(ins.name)}</p>${ins.role ? `<p class="instructor-role">${keepWords(ins.role)}</p>` : ""}</div></div>
+    ${ins.bio ? `<div class="instructor-bio">${paragraphs(ins.bio)}</div>` : ""}
+  </div>
+  <hr class="course-sep">`;
 }
 
 /** 作品の Instagram リンク。1つなら「Instagram」、複数なら見分けがつくよう「@アカウント名」で並べる。 */
@@ -201,7 +216,7 @@ export function renderIndex({ config, works, urls, assetVersion = "", heroArt = 
 <main>
 ${config.greeting ? `<section class="greeting" id="greeting" aria-labelledby="greeting-heading">
   <h2 id="greeting-heading" class="section-title">ごあいさつ</h2>
-  <div class="greeting-body">${paragraphs(config.greeting)}</div>
+  <div class="greeting-body">${paragraphs(config.greeting)}${config.greetingSign ? `<p class="greeting-sign">${escapeHtml(config.greetingSign)}</p>` : ""}</div>
 </section>` : ""}
 <section class="works" id="works" aria-labelledby="works-heading">
   <h2 id="works-heading" class="section-title">${escapeHtml(config.galleryHeading || "それぞれの一筆、それぞれの世界。")}</h2>
@@ -213,11 +228,14 @@ ${config.digitalIntro ? `<section class="about" id="about" aria-label="デジタ
   <p class="about-body">${nl2br(config.digitalIntro)}</p>
 </section>` : ""}
 ${config.courseIntro || config.links ? `<section class="course" id="course" aria-labelledby="course-heading">
-  <h2 id="course-heading" class="section-title">${escapeHtml(config.courseHeading || "あなたも、デジタル筆文字の世界へ。")}</h2>
+  <div class="course-card">
+  ${instructorBlock(config.instructor, urls, v)}
+  <h2 id="course-heading" class="section-title course-title">${escapeHtml(config.courseHeading || "あなたも、デジタル筆文字の世界へ。")}</h2>
   ${config.courseIntro ? `<p class="course-body">${nl2br(config.courseIntro)}</p>` : ""}
   <ul class="course-links">
     ${courseLinks(config.links)}
   </ul>
+  </div>
 </section>` : ""}
 </main>
 ${footer(config, urls)}
