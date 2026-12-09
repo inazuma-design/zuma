@@ -201,7 +201,7 @@ export function renderIndex({ config, works, urls, assetVersion = "", heroArt = 
 <main>
 ${config.greeting ? `<section class="greeting" id="greeting" aria-labelledby="greeting-heading">
   <h2 id="greeting-heading" class="section-title">ごあいさつ</h2>
-  <div class="greeting-body">${paragraphs(config.greeting)}</div>
+  <div class="greeting-body">${paragraphs(config.greeting)}${config.greetingSign ? `<p class="greeting-sign">${escapeHtml(config.greetingSign)}</p>` : ""}</div>
 </section>` : ""}
 <section class="works" id="works" aria-labelledby="works-heading">
   <h2 id="works-heading" class="section-title">${escapeHtml(config.galleryHeading || "それぞれの一筆、それぞれの世界。")}</h2>

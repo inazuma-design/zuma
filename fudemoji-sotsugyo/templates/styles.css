@@ -215,6 +215,7 @@ main > section { padding: 44px var(--gutter); max-width: var(--max); margin: 0 a
 .greeting-body { margin: 20px 0 0; max-width: 36em; }
 .greeting-body p { margin: 0; }
 .greeting-body p + p { margin-top: 1.2em; }
+.greeting-body .greeting-sign { margin-top: 1.6em; text-align: right; letter-spacing: .06em; }
 /* PC: ごあいさつと「それぞれの一筆」の文章は左そろえのまま、幅を作品一覧と同じ横幅まで広げて 1 行の文字数を増やす。
    ごあいさつから作品一覧の見出しまでの空きを詰める */
 @media (min-width: 1000px) {
@@ -345,5 +346,6 @@ main > section { padding: 44px var(--gutter); max-width: var(--max); margin: 0 a
   .greeting .section-title, .works > .section-title { font-size: 26px; }
   .greeting-body { margin-top: 10px; line-height: 1.7; }
   .greeting-body p + p { margin-top: .6em; }
+  .greeting-body .greeting-sign { margin-top: 1em; }
   .works { padding-top: 20px; }
 }
