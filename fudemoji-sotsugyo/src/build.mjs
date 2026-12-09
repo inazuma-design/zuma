@@ -83,6 +83,16 @@ export async function buildSite({ config, source, now, outDir, templatesDir = jo
     hash.update(await readFile(join(templatesDir, f)));
     await cp(join(templatesDir, f), join(target, "assets", f));
   }
+  // 講師紹介の写真（設定 instructor.photo）。templates/ にある画像をそのまま assets/ に置く
+  const instructorPhoto = config.instructor?.photo;
+  if (instructorPhoto) {
+    try {
+      hash.update(await readFile(join(templatesDir, instructorPhoto)));
+      await cp(join(templatesDir, instructorPhoto), join(target, "assets", instructorPhoto));
+    } catch (e) {
+      log.warn(`⚠ 講師紹介の写真「${instructorPhoto}」を読み込めませんでした: ${e.message}`);
+    }
+  }
   // CSS/JS の中身から版番号を作り URL に付ける。更新のたびにブラウザのキャッシュが切り替わる
   const assetVersion = hash.digest("hex").slice(0, 8);
   await cp(join(templatesDir, "favicon.svg"), join(target, "favicon.svg"));
