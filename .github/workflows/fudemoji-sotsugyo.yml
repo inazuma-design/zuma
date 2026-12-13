@@ -20,6 +20,14 @@ on:
         description: "取得元（service-account / public-csv / fixtures）"
         default: "service-account"
         required: false
+      base_url:
+        description: "サーバーに置く用の ZIP を作る: 置き場所の URL（例 https://sotsugyo.example.com/）。指定すると Pages には公開せず、site.zip を成果物に出す"
+        default: ""
+        required: false
+      now:
+        description: "公開判定の時刻（例 2026-12-17T00:05:00+09:00）。空なら現在時刻"
+        default: ""
+        required: false
   push:
     branches: [main]
     paths:
@@ -63,13 +71,27 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           FUDEMOJI_SHEET_ID: ${{ vars.FUDEMOJI_SHEET_ID }}
           FUDEMOJI_SHEET_GID: ${{ vars.FUDEMOJI_SHEET_GID }}
+          FUDEMOJI_BASE_URL: ${{ github.event.inputs.base_url }}
+          FUDEMOJI_NOW: ${{ github.event.inputs.now }}
         run: npm run build
+      # base_url を指定した手動実行: サーバーに置く用の site.zip を成果物として出す（Pages には公開しない）
+      - name: Package site.zip
+        if: github.event.inputs.base_url != ''
+        run: npm run zip
+      - uses: actions/upload-artifact@v4
+        if: github.event.inputs.base_url != ''
+        with:
+          name: site-zip
+          path: fudemoji-sotsugyo/site.zip
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v3
+        if: github.event.inputs.base_url == ''
         with:
           path: fudemoji-sotsugyo/dist
 
   deploy:
     needs: build
+    if: github.event.inputs.base_url == ''
     runs-on: ubuntu-latest
     environment:
       name: github-pages
