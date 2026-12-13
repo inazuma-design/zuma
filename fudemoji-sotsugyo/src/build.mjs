@@ -134,6 +134,22 @@ export async function buildSite({ config, source, now, outDir, templatesDir = jo
   return { published, works, warnings, skipped, outDir, report };
 }
 
+/**
+ * 置き場所の差し替え（--base-url / FUDEMOJI_BASE_URL）。
+ * 先生のサーバーなど GitHub Pages 以外に置く ZIP を作るときに使う。customDomain は打ち消す。
+ */
+export function applyBuildOverrides(config, { baseUrl } = {}) {
+  if (!baseUrl) return config;
+  let u;
+  try {
+    u = new URL(baseUrl);
+  } catch {
+    throw new Error(`baseUrl が URL として読めません: ${baseUrl}`);
+  }
+  const normalized = u.pathname.endsWith("/") ? u.href : u.href + "/";
+  return { ...config, baseUrl: normalized, customDomain: "" };
+}
+
 function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i++) {
@@ -150,7 +166,7 @@ function parseArgs(argv) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const configPath = args.config ? String(args.config) : join(ROOT, "site.config.json");
-  const config = await loadConfig(configPath);
+  const config = applyBuildOverrides(await loadConfig(configPath), { baseUrl: args["base-url"] || process.env.FUDEMOJI_BASE_URL });
   const sourceName = String(args.source || process.env.FUDEMOJI_SOURCE || "service-account");
   const now = parseNow(args.now ?? process.env.FUDEMOJI_NOW);
   const outDir = args.out ? String(args.out) : join(ROOT, "dist");

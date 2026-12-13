@@ -168,3 +168,14 @@ test("先行公開: 公開日を過ぎたら検索よけを外し、sitemap を�
   assert.ok(await exists(join(outDir, "sitemap.xml")));
   assert.match(await readFile(join(outDir, "robots.txt"), "utf8"), /Allow: \//);
 });
+
+test("applyBuildOverrides: baseUrl の指定で置き場所を差し替え、customDomain は打ち消す", async () => {
+  const { applyBuildOverrides } = await import("../src/build.mjs");
+  const base = { baseUrl: "https://inazuma-design.github.io/zuma/", customDomain: "old.example.com", title: "t" };
+  const c = applyBuildOverrides(base, { baseUrl: "https://sotsugyo.fudemojinigaoesihira.com" });
+  assert.equal(c.baseUrl, "https://sotsugyo.fudemojinigaoesihira.com/");
+  assert.equal(c.customDomain, "");
+  assert.equal(base.customDomain, "old.example.com", "元の設定は変えない");
+  assert.deepEqual(applyBuildOverrides(base, {}), base);
+  assert.throws(() => applyBuildOverrides(base, { baseUrl: "not a url" }), /baseUrl/);
+});
