@@ -318,7 +318,9 @@ main > section { padding: 44px var(--gutter); max-width: var(--max); margin: 0 a
 @media (min-width: 1000px) {
   .work-main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 48px; align-items: start; }
   .work-stage { grid-column: 1; }
-  .work-info { grid-column: 2; padding-top: 8px; position: sticky; top: 24px; }
+  /* 文章の列は、作品と同じ行の高さいっぱいの箱に入れ、その中で付いてくる（「前後の作品」の行には入らない） */
+  .work-info-col { grid-column: 2; align-self: stretch; }
+  .work-info { padding-top: 8px; position: sticky; top: 24px; }
   .work-nav { grid-column: 1 / -1; }
   .work-page-title { font-size: 34px; }
 }

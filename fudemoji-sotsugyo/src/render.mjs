@@ -284,6 +284,7 @@ export function renderWork({ config, work, prev, next, urls, index, total, asset
     <img src="${attr(urls.path(`assets/works/${img.full}`))}" width="${img.width}" height="${img.height}" alt="${attr(work.nickname)}さんの作品「${attr(work.title)}」" fetchpriority="high" decoding="async">
     <figcaption class="work-stage-tools"><button type="button" class="open-full" data-full="${attr(urls.path(`assets/works/${img.full}`))}">画面いっぱいで見る（指で拡大できます）</button></figcaption>
   </figure>
+  <div class="work-info-col">
   <section class="work-info">
     <h1 class="work-page-title">${workTitleHtml(work.title)}</h1>
     <p class="work-page-author">${escapeHtml(work.nickname)}</p>
@@ -294,6 +295,7 @@ export function renderWork({ config, work, prev, next, urls, index, total, asset
     </div>
     <p class="share-note" aria-live="polite" hidden></p>
   </section>
+  </div>
   <nav class="work-nav" aria-label="前後の作品">
     ${prev ? `<a class="nav-prev" href="${attr(urls.workPath(prev.slug))}" rel="prev"><span class="nav-label">前の作品</span><span class="nav-title">${escapeHtml(prev.title)}</span></a>` : `<span class="nav-empty"></span>`}
     <span class="nav-pos">${index + 1} / ${total}</span>
