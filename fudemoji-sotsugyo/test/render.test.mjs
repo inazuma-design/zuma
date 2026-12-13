@@ -286,3 +286,9 @@ test("トップページ: instructor を設定すると、最後の案内の上�
   const none = renderIndex({ config: { ...config, links: { course: "https://example.com/" } }, works: [work()], urls });
   assert.ok(!none.includes("instructor"), "設定が無ければ出さない");
 });
+
+test("作品ページ: 文章の列は列用の箱に入れ、固定表示が「前後の作品」の行に重ならないようにする", () => {
+  const html = renderWork({ config, work: work(), prev: null, next: null, urls, index: 0, total: 1 });
+  assert.match(html, /<div class="work-info-col">\s*<section class="work-info">/);
+  assert.match(html, /<\/section>\s*<\/div>\s*<nav class="work-nav"/);
+});
