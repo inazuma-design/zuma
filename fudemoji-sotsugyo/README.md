@@ -87,7 +87,7 @@ fudemoji-sotsugyo/
   site.config.json   展覧会名・公開日・コピー・リンク・baseUrl
   .env.example       環境変数の見本
   src/               build / fetch / google / parse / csv / images / render / publish / urls / serve
-  templates/         styles.css / lightbox.js / share.js / favicon.svg
+  templates/         styles.css / lightbox.js / share.js / favicon.ico・icon-192.png・apple-touch-icon.png
   fixtures/          ダミーの行データとサンプル画像（開発専用）
   scripts/           サンプル画像の生成スクリプト
   test/              node:test
