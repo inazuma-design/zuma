@@ -93,7 +93,9 @@ ${ogImage ? `<meta property="og:image" content="${attr(ogImage)}">
 <meta name="twitter:title" content="${attr(title)}">
 <meta name="twitter:description" content="${attr(description)}">
 <meta name="theme-color" content="#FDF8F2">
-<link rel="icon" href="${attr(urls.path("favicon.svg"))}" type="image/svg+xml">
+<link rel="icon" href="${attr(urls.path("favicon.ico"))}" sizes="48x48">
+<link rel="icon" href="${attr(urls.path("icon-192.png"))}" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="${attr(urls.path("apple-touch-icon.png"))}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${attr(FONT_CSS_URL)}">

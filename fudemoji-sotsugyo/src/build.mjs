@@ -95,7 +95,8 @@ export async function buildSite({ config, source, now, outDir, templatesDir = jo
   }
   // CSS/JS の中身から版番号を作り URL に付ける。更新のたびにブラウザのキャッシュが切り替わる
   const assetVersion = hash.digest("hex").slice(0, 8);
-  await cp(join(templatesDir, "favicon.svg"), join(target, "favicon.svg"));
+  // ファビコン（先生の「筆」マーク。元画像 512px から作成）
+  for (const f of ["favicon.ico", "icon-192.png", "apple-touch-icon.png"]) await cp(join(templatesDir, f), join(target, f));
   await writeFile(join(target, ".nojekyll"), "");
   await writeFile(join(target, "404.html"), render404({ config, urls, assetVersion }));
 
