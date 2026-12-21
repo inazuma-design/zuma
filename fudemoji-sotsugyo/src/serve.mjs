@@ -1,4 +1,4 @@
-// ローカル確認用の簡易サーバー。dist/ を baseUrl のサブパス（例 /fudemoji-sotsugyo/）で配信する。
+// ローカル確認用の簡易サーバー。dist/ を baseUrl のパス（独自ドメイン直下なら /、サブパスなら例 /fudemoji-sotsugyo/）で配信する。
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { join, extname, normalize } from "node:path";

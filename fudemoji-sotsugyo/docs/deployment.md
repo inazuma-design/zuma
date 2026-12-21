@@ -1,6 +1,7 @@
-# 公開手順（ZUMA 向け）
+# Google と GitHub の準備（ZUMA 向け）
 
-ここに書いてある外部作業は、**まだ実施していません**。上から順に、人が行う必要があります。
+> **2026-12 時点**: サイトは先生のエックスサーバー https://sotsugyo.fudemojinigaoesihira.com/ で公開済みです。いまの公開手順は [publish-xserver.md](publish-xserver.md) を見てください。GitHub Pages には公開していません。
+> この文書で今も使うのは 1〜3 章（Google 側の準備と、Actions が使う Secrets / Variables）と 7 章です。4〜6 章と、3 章の Pages の行は、GitHub Pages で公開していた頃の記録です。
 
 ## 1. Google フォームとスプレッドシート
 
@@ -58,14 +59,13 @@ GitHub Actions が Google のデータを読み取り専用で取得するため
 | Secrets and variables → Actions → **Secrets** | `GOOGLE_SERVICE_ACCOUNT_JSON` | サービスアカウントの JSON ファイルの中身をそのまま貼る |
 | Secrets and variables → Actions → **Variables** | `FUDEMOJI_SHEET_ID` | スプレッドシートの ID |
 | 同上 | `FUDEMOJI_SHEET_GID` | 回答シートの gid |
-| Pages → Build and deployment | Source | **GitHub Actions** |
-| Actions → General → Workflow permissions | | Read and write は不要。ワークフロー内の `permissions` で `pages: write` と `id-token: write` を付けています |
+| Actions → General → Workflow permissions | | Read and write は不要。ワークフロー内の `permissions` で必要な分だけ付けています |
 
 `site.config.json` の `sheet.id` / `sheet.gid` に直接書いてもよいですが、Variables のほうが専用リポジトリへ移すときに楽です。
 
-設定後、Actions → `fudemoji-sotsugyo` → **Run workflow** で手動実行し、緑になることと、公開 URL に予告ページが出ることを確認します。URL はリポジトリ名で決まります: このリポジトリ（zuma）にある間は `https://inazuma-design.github.io/zuma/`、専用リポジトリに移したら `https://inazuma-design.github.io/fudemoji-sotsugyo/`。`site.config.json` の `baseUrl` を必ず一致させてください。
+設定後、Actions → `fudemoji-sotsugyo` → **Run workflow** で手動実行し、緑になることと、実行のページ下の Artifacts に `site-zip` ができることを確認します。Actions はサイトを公開しません。ZIP をサーバーに置くのは人の手です（[publish-xserver.md](publish-xserver.md)）。
 
-## 4. 公開前の確認（プレビュー）
+## 4. 公開前の確認（プレビュー）— 当時の記録
 
 公開前の作品を一般公開の Pages に置くことはしません。確認は次のどれかで行います。
 
@@ -74,7 +74,9 @@ GitHub Actions が Google のデータを読み取り専用で取得するため
 
 確認する観点は [design-guide.md](design-guide.md) の末尾のチェックリストを使ってください。
 
-## 5. 独自ドメイン（任意・後からでよい）
+## 5. 独自ドメイン（任意・後からでよい）— 当時の記録
+
+**この方法（GitHub Pages に独自ドメインを向ける）は採りませんでした。** サブドメインはエックスサーバーに作り、そこへ ZIP を置いています。以下は検討時の記録です。
 
 候補: `sotsugyo.fudemojinigaoesihira.com`。先生の承認と、**エックスサーバーの DNS 設定画面に入れる人**が必要です（サーバー契約があることと DNS を変更できることは別なので、先に確認）。
 
@@ -86,7 +88,7 @@ GitHub Actions が Google のデータを読み取り専用で取得するため
 
 既存のホームページ（`fudemojinigaoesihira.com` 本体）には触れません。サブドメインのレコードを 1 行足すだけです。
 
-## 6. 公開当日（2026-12-17）
+## 6. 公開当日（2026-12-17）— 当時の記録
 
 定時実行（JST 00:05）は GitHub の混雑で数分〜数十分遅れることがあります。0 時ぴったりの公開は保証されません。
 
@@ -106,4 +108,4 @@ GitHub Actions が Google のデータを読み取り専用で取得するため
 | `gid=... のシートが見つかりません` | Variables の gid が回答シートのものか |
 | 予告ページのまま変わらない | `publishAt` と実行時刻。ログの「判定時刻」を見る |
 
-ビルドが失敗しても、前回の公開物はそのまま残ります。
+ビルドが失敗しても、サーバーに置いてある公開中のサイトはそのまま残ります。

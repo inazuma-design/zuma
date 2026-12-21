@@ -1,19 +1,17 @@
-# デジタル筆文字作家養成講座 2期 卒業制作展 — ビルドと GitHub Pages への公開
+# デジタル筆文字作家養成講座 2期 卒業制作展 — テストと、サーバーに置く用の site.zip づくり
 #
-# ・1日2回（JST 00:05 / 12:00）、手動実行、fudemoji-sotsugyo/ の変更 push で動く
+# 公開先は先生のエックスサーバー（https://sotsugyo.fudemojinigaoesihira.com/）。GitHub Pages には公開しない。
+# ・手動実行、fudemoji-sotsugyo/ の変更 push で動く。テスト → ビルド → site.zip を成果物（Artifacts）に出す
+# ・サイトに反映するには、site.zip をダウンロードしてエックスサーバーに置く（docs/publish-xserver.md）
 # ・Google のデータは Secrets のサービスアカウント鍵で読み取り専用で取得する
-# ・公開日（site.config.json の publishAt）より前は予告ページだけを出力する
-# ・テストかビルドが失敗したらデプロイしない（前回の公開物が残る）
+# ・置き場所の URL は site.config.json の baseUrl。別の場所に置く ZIP を作るときだけ base_url を指定する
 # ・シートの作品数とサイトに出せた作品数が合わないとき（または先生の作品が読めないとき）は、
-#   公開のあとに Issue「【要確認】…」を立てて知らせる（GitHub からメールが届く）。直ったら自動で閉じる
+#   Issue「【要確認】…」を立てて知らせる（GitHub からメールが届く）。直ったら自動で閉じる
 #
 # 専用リポジトリに移したら working-directory と paths の「fudemoji-sotsugyo/」を外す。
 name: fudemoji-sotsugyo
 
 on:
-  schedule:
-    - cron: "5 15 * * *"   # JST 00:05
-    - cron: "0 3 * * *"    # JST 12:00
   workflow_dispatch:
     inputs:
       source:
@@ -21,7 +19,7 @@ on:
         default: "service-account"
         required: false
       base_url:
-        description: "サーバーに置く用の ZIP を作る: 置き場所の URL（例 https://sotsugyo.example.com/）。指定すると Pages には公開せず、site.zip を成果物に出す"
+        description: "置き場所の URL を変えるときだけ入れる（例 https://sotsugyo.example.com/）。空なら site.config.json の baseUrl"
         default: ""
         required: false
       now:
@@ -36,12 +34,10 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
   issues: write
 
 concurrency:
-  group: fudemoji-sotsugyo-pages
+  group: fudemoji-sotsugyo
   cancel-in-progress: false
 
 defaults:
@@ -74,36 +70,19 @@ jobs:
           FUDEMOJI_BASE_URL: ${{ github.event.inputs.base_url }}
           FUDEMOJI_NOW: ${{ github.event.inputs.now }}
         run: npm run build
-      # base_url を指定した手動実行: サーバーに置く用の site.zip を成果物として出す（Pages には公開しない）
+      # サーバーに置く用の site.zip を成果物として出す（実行のページ下の Artifacts から 7 日間ダウンロードできる）
       - name: Package site.zip
-        if: github.event.inputs.base_url != ''
         run: npm run zip
       - uses: actions/upload-artifact@v4
-        if: github.event.inputs.base_url != ''
         with:
           name: site-zip
           path: fudemoji-sotsugyo/site.zip
           retention-days: 7
-      - uses: actions/upload-pages-artifact@v3
-        if: github.event.inputs.base_url == ''
-        with:
-          path: fudemoji-sotsugyo/dist
 
-  deploy:
-    needs: build
-    if: github.event.inputs.base_url == ''
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
-
-  # 作品数の食い違いを Issue で知らせる（公開は止めない）。同じ内容なら何度も送らない
+  # 作品数の食い違いを Issue で知らせる（ZIP づくりは止めない）。同じ内容なら何度も送らない
   notify:
     name: 作品数の確認
-    needs: [build, deploy]
+    needs: build
     if: needs.build.outputs.count_ok != ''
     runs-on: ubuntu-latest
     defaults:
