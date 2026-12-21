@@ -1,6 +1,7 @@
 # デジタル筆文字作家養成講座 2期 卒業制作展 — ビルドと GitHub Pages への公開
 #
-# ・1日2回（JST 00:05 / 12:00）、手動実行、fudemoji-sotsugyo/ の変更 push で動く
+# ・手動実行、fudemoji-sotsugyo/ の変更 push で動く（1日2回の定時の自動更新は止めてある）
+#   定時更新を戻すときは on: に schedule（cron "5 15 * * *" = JST 00:05 / "0 3 * * *" = JST 12:00）を足す
 # ・Google のデータは Secrets のサービスアカウント鍵で読み取り専用で取得する
 # ・公開日（site.config.json の publishAt）より前は予告ページだけを出力する
 # ・テストかビルドが失敗したらデプロイしない（前回の公開物が残る）
@@ -11,9 +12,6 @@
 name: fudemoji-sotsugyo
 
 on:
-  schedule:
-    - cron: "5 15 * * *"   # JST 00:05
-    - cron: "0 3 * * *"    # JST 12:00
   workflow_dispatch:
     inputs:
       source:
