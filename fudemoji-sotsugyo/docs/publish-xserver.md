@@ -1,6 +1,8 @@
-# GitHub を使わない公開手順（先生のエックスサーバーに置く）
+# 公開手順（先生のエックスサーバーに置く）
 
-完成したサイトは「HTML と画像のフォルダ 1 つ」です。これを先生のエックスサーバーの、先生のドメイン（例 `sotsugyo.fudemojinigaoesihira.com`）に置けば、GitHub も Google Cloud も無くなっても表示され続けます。
+**いまの公開方法です。** 2026-12 に https://sotsugyo.fudemojinigaoesihira.com/ で公開済みで、「一度だけの準備」は終わっています。直すときは「公開する（毎回）」だけ行います。
+
+完成したサイトは「HTML と画像のフォルダ 1 つ」です。これを先生のエックスサーバーの、先生のドメイン（`sotsugyo.fudemojinigaoesihira.com`）に置いてあるので、GitHub も Google Cloud も無くなっても表示され続けます。
 作品の締切（11/24）のあとは内容がほとんど変わらないので、自動更新は要りません。「作り直して、ZIP を置き直す」だけで運用できます。
 
 ```
@@ -37,7 +39,7 @@ https://sotsugyo.fudemojinigaoesihira.com/
 1. サーバーパネル → **サブドメイン設定** → `fudemojinigaoesihira.com` → 追加。サブドメイン名 `sotsugyo`、無料 SSL をオン
 2. サーバーパネル → **DNS レコード設定** → `sotsugyo` の A レコードが自動で追加されていることを確認（サブドメイン追加で自動的に入る）
 3. SSL が有効になるまで最大 1 時間待つ
-4. `site.config.json` の `customDomain` に `sotsugyo.fudemojinigaoesihira.com` を入れる（サイト内のリンク・OGP・canonical がこの URL になる）
+4. `site.config.json` の `baseUrl` を `https://sotsugyo.fudemojinigaoesihira.com/` にする（設定済み。サイト内のリンク・OGP・canonical がこの URL になる。`customDomain` は空のままでよい）
 
 ## 公開する（毎回）
 
@@ -50,6 +52,7 @@ npm run release
 
 - `取得元: service-account ／ 候補 30 作品 ／ … ／ 公開` のような行と、警告があれば `⚠` の行が出ます。警告は 1 行ずつ確認する
 - `site.zip` ができます（`dist/` の中身をまとめたもの）
+- パソコンで作れないときは、GitHub の Actions → `fudemoji-sotsugyo` → **Run workflow** でも作れます。実行のページ下の Artifacts から `site-zip` をダウンロードし、中の `site.zip` を使います（7 日で消えます）
 - 公開日（12/17）より前に本番用を作りたいときは、`.env` の `FUDEMOJI_NOW=2026-12-17T00:05:00+09:00` を入れて実行すると公開後の状態で作れます。**ただし公開前にサーバーへ置かない**（先生との確認は手元で `npm run serve` を使う）
 
 ### 2. 置く（ブラウザだけ、2 分）
@@ -72,7 +75,7 @@ npm run release
 
 ## GitHub と Google Cloud はどうなるか
 
-- **GitHub**: 不要になります。ソースの保管場所として残しても、ZIP で手元に持っても構いません。GitHub Pages の自動更新（Actions）は、二重に公開しないよう止めてください（Actions → `fudemoji-sotsugyo` → 「…」→ Disable workflow）
+- **GitHub**: 公開には不要です。ソースの保管場所として残しても、ZIP で手元に持っても構いません。Actions はテストと `site.zip` づくりだけを行い、GitHub Pages には公開しません。以前の Pages の公開物を消すには、リポジトリの Settings → Pages で公開を止めます（Unpublish site）
 - **Google Cloud のサービスアカウント**: 作り直すときに Google のシートと画像を読むためだけに使います。先生を Cloud プロジェクトのオーナーに追加しておけば、ZUMA のアカウントに依存しません
 - **Google スプレッドシートと Drive**: 作品データの原本。所有権を先生のアカウントに移せば、先生の資産になります（Drive の「共有」→ 自分の役割の横 → 「オーナー権限を譲渡」。先生が承諾して完了）
 

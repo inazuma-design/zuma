@@ -45,13 +45,12 @@
     "homepage": "",
     "instagram": "https://www.instagram.com/hirac_han/"
   },
-  "baseUrl": "https://inazuma-design.github.io/zuma/",
+  "baseUrl": "https://sotsugyo.fudemojinigaoesihira.com/",
   "customDomain": "",
   "_todo": [
     "hero.headline / hero.subheadline: 先生の確定キャッチコピー（2026-11-24 受領）。hero.description は仮の文面のまま",
     "courseIntro: 講座紹介の文面（受領するまで空のまま。リンクだけは表示される）",
-    "customDomain: 先生のドメイン利用が確定し DNS が設定できたら sotsugyo.fudemojinigaoesihira.com を入れる",
-    "baseUrl: 専用リポジトリ inazuma-design/fudemoji-sotsugyo へ移したら https://inazuma-design.github.io/fudemoji-sotsugyo/ に戻す（GitHub Pages の URL はリポジトリ名で決まる）",
+    "baseUrl: 公開先は先生のエックスサーバーのサブドメイン https://sotsugyo.fudemojinigaoesihira.com/ （2026-12 に公開済み）。GitHub Pages には公開しない。customDomain は空のままでよい（baseUrl で足りる）",
     "digitalIntro / galleryLead: 仮の文面。先生の確認後に確定する（技術や工程の断定はしない）",
     "representativeWorkId: トップページの OGP 画像に使う代表作品。作者の同意を得てから、シートの作品ID（Drive のファイルID または 作品ID 列の値）を入れる。空ならトップに画像は出さない",
     "hero.image.file: 先生の作品をファーストビューに出す。画像を共有フォルダ内のサブフォルダ「先生」に入れ、そのファイル名（例 hira_春.jpg）を書く。caption は作品名に合わせて直す",

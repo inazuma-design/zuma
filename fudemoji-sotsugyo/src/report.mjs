@@ -1,6 +1,6 @@
 // スプレッドシートの作品数と、サイトに出せた作品数を比べる。
 // 合わないとき（画像が見つからない・同じ名前の画像が2つある・必須の欄が空 など）は、
-// 更新のあとに GitHub の Issue で知らせる（.github/workflows/fudemoji-sotsugyo.yml）。
+// Actions でサイトを作ったあとに GitHub の Issue で知らせる（.github/workflows/fudemoji-sotsugyo.yml）。
 import { appendFile } from "node:fs/promises";
 
 /**
@@ -26,7 +26,7 @@ export function countReport({ expected, shown, warnings = [], skipped = [], hero
         "- ドライブに同じ名前のファイルが2つあれば、古い方をゴミ箱に入れる",
         "- ニックネーム・作品名・作品画像の欄が空でないか確かめる",
         "",
-        "直したあと、次の自動更新（朝7〜8時台・夜20〜21時台）で合っていれば、この知らせは自動で閉じます。",
+        "直したあと、次に GitHub の Actions でサイトを作り直したときに合っていれば、この知らせは自動で閉じます。",
       ].filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n");
   return { ok: problems.length === 0, expected, shown, problems, reasons, body };
 }

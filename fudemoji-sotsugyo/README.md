@@ -1,18 +1,19 @@
 # デジタル筆文字作家養成講座 2期 卒業制作展
 
-受講生の卒業作品をオンラインで展示する静的サイトです。Google フォーム → スプレッドシート＋Drive に集めた作品を、GitHub Actions が定期的に読み取ってページを生成し、GitHub Pages で公開します。
+受講生の卒業作品をオンラインで展示する静的サイトです。スプレッドシート＋Drive に集めた作品を読み取ってページを生成し、ZIP にまとめて先生のエックスサーバーに置いて公開します。
 
-- 公開予定: 2026-12-17（JST）。それより前のビルドは「公開予定」の予告ページだけを出力します
-- 月額費用: 0 円（GitHub Pages / GitHub Actions の無料枠、Google フォームとスプレッドシート）
-- 作品の登録: ゆゆさんが Google フォームに入力するだけ。GitHub の操作は不要です
+- 公開先: https://sotsugyo.fudemojinigaoesihira.com/ （先生のサブドメイン。2026-12-17 公開）
+- GitHub Pages には公開しません。GitHub Actions はテストと `site.zip` づくりだけを行います
+- 追加費用: 0 円（先生の既存のエックスサーバー、GitHub Actions の無料枠、Google スプレッドシート）
+- 作品の登録: ZUMA が Drive に画像を入れてシートに 1 行書く（[docs/operations.md](docs/operations.md)）
 
 関連ドキュメント
 
 | 文書 | 内容 |
 |---|---|
 | [docs/operations.md](docs/operations.md) | 作品の登録・修正・非掲載の手順（ゆゆさん／ZUMA 向け） |
-| [docs/publish-xserver.md](docs/publish-xserver.md) | **GitHub を使わない公開**。パソコンで作って ZIP をエックスサーバーに置く（最終形） |
-| [docs/deployment.md](docs/deployment.md) | GitHub Actions / Pages で自動公開する場合の設定（作品を集めている間の仮設） |
+| [docs/publish-xserver.md](docs/publish-xserver.md) | **いまの公開手順**。ZIP を作ってエックスサーバーに置く |
+| [docs/deployment.md](docs/deployment.md) | Google 側の準備と GitHub の Secrets / Variables。GitHub Pages で公開していた頃の記録を含む |
 | [docs/design-guide.md](docs/design-guide.md) | 配色・余白・文字・カード・画像の判断基準 |
 | [docs/checklist.md](docs/checklist.md) | 未確定事項と、人が行う外部作業の一覧 |
 
@@ -33,7 +34,7 @@ npm ci
 npm test                           # 自動テスト
 npm run build:fixtures             # 公開前の状態（予告ページだけ）を dist/ に出力
 npm run build:fixtures:published   # 公開後の状態（作品一覧・作品ページ）を dist/ に出力
-npm run serve                      # http://localhost:4173/zuma/ で dist/ を確認
+npm run serve                      # http://localhost:4173/ で dist/ を確認
 npm run release                    # 本番データで作って site.zip にまとめる（.env が必要）
 ```
 
@@ -64,7 +65,7 @@ npm run build            # 既定の取得元は service-account
 
 ```
 Google フォーム → スプレッドシート（1行＝1作品）＋ Drive（画像）
-      │  GitHub Actions（JST 00:05 / 12:00、手動、push）
+      │  ZUMA のパソコンで npm run release、または GitHub Actions（手動、push）
       ▼
 src/build.mjs
   fetch   取得元からシートの行と画像を読む
@@ -73,12 +74,12 @@ src/build.mjs
   render  トップ・作品ページ・予告ページ・sitemap・404
   publish 公開日の判定（JST）。公開前は予告ページだけ
       ▼
-dist/ → actions/deploy-pages → GitHub Pages
+dist/ → site.zip → エックスサーバーの public_html/sotsugyo/ に置く
 ```
 
 - 作品の URL は `works/<slug>/`。slug は Drive のファイル ID（または管理列「作品ID」）から決定的に作るので、並べ替えても変わりません
 - `dist/` は毎回作り直します。非掲載にした作品のページは次のビルドで消えます
-- シートの取得に失敗したらビルドは失敗し、前回の公開物がそのまま残ります。1作品の画像だけ失敗した場合はその作品をスキップして他を公開します
+- サーバーに置き直すまで、公開中のサイトは変わりません。シートの取得に失敗したらビルドは失敗し、ZIP はできません。1作品の画像だけ失敗した場合はその作品をスキップして他を公開します
 
 ## ファイル構成
 
@@ -99,6 +100,6 @@ fudemoji-sotsugyo/
 ## 専用リポジトリへ移すとき
 
 1. `fudemoji-sotsugyo/` の中身を新リポジトリ `inazuma-design/fudemoji-sotsugyo` のルートにコピーする
-2. `.github/workflows/fudemoji-sotsugyo.yml` を新リポジトリの `.github/workflows/` に置き、`working-directory: fudemoji-sotsugyo`、`cache-dependency-path`、`upload-pages-artifact` の `path`、`push.paths` から `fudemoji-sotsugyo/` を外す
-3. 新リポジトリで Secrets / Variables / Pages を設定し直す（[docs/deployment.md](docs/deployment.md)）
-4. `site.config.json` の `baseUrl` を `https://inazuma-design.github.io/fudemoji-sotsugyo/` に変える（GitHub Pages の URL はリポジトリ名で決まる。このリポジトリにある間は `https://inazuma-design.github.io/zuma/`）
+2. `.github/workflows/fudemoji-sotsugyo.yml` を新リポジトリの `.github/workflows/` に置き、`working-directory: fudemoji-sotsugyo`、`cache-dependency-path`、`upload-artifact` の `path`、`push.paths` から `fudemoji-sotsugyo/` を外す
+3. 新リポジトリで Secrets / Variables を設定し直す（[docs/deployment.md](docs/deployment.md)）
+4. `site.config.json` の `baseUrl` はそのまま（公開先は先生のサブドメインで、リポジトリの場所に左右されない）
